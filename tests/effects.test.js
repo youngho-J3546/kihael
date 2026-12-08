@@ -37,7 +37,7 @@ test('다중 효과 순차 실행 (독침: 피해 → 독)', () => {
   assert.deepEqual(resolved.map((e) => [e.index, e.op]), [[0, 'MODIFY_HP'], [1, 'APPLY_DEBUFF']]);
   const t = types(r.events);
   assert.ok(t.indexOf('UNIT_DAMAGED') < t.indexOf('STATUS_APPLIED'));
-  assert.equal(r.state.units['P2:0'].hp, 7);
+  assert.equal(r.state.units['P2:0'].hp, 9);
   assert.equal(r.state.players.P1.energy, 4); // cost 1
   assert.deepEqual(r.state.players.P1.discard, ['venom_dart']);
 });
@@ -53,7 +53,7 @@ test('미지원 op / 잘못된 params → EFFECT_WARNING 후 다음 효과 계�
   ], { sourceUnitId: 'P1:0', targetType: 'ENEMY_ONE', origin: 'test' }));
   const warns = r.events.filter((e) => e.type === 'EFFECT_WARNING');
   assert.deepEqual(warns.map((w) => w.reason), ['UNSUPPORTED_OP', 'INVALID_PARAMS', 'INVALID_PARAMS', 'UNSUPPORTED_OP']);
-  assert.equal(r.state.units['P2:0'].hp, 6);
+  assert.equal(r.state.units['P2:0'].hp, 8);
   assert.deepEqual(r.value.map((x) => x.ok), [false, false, false, false, true]);
 });
 

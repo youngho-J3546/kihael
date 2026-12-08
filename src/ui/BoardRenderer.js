@@ -185,10 +185,21 @@ export class BoardRenderer {
       if (st.icon) g.fillText(st.icon, x, y - s * 0.04);
       g.font = `${Math.max(9, Math.round(s * 0.17))}px system-ui, sans-serif`;
       g.fillStyle = 'rgba(255,255,255,.55)';
-      g.fillText(String(t.id), x + s * 0.32, y + s * 0.34);
-      const value = t.type === 'MONSTER' ? this.state.defs.monsters[t.enemy_id]?.name : t.value != null && ['HEAL', 'DAMAGE', 'PUSH', 'CARD_DRAW'].includes(t.type) ? String(t.value) : null;
-      if (value) { g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText(value, x, y + s * 0.34); }
-      if (t.label && ['START', 'GOAL', 'BRANCH', 'WARP'].includes(t.type)) {
+      const isMonster = t.type === 'MONSTER';
+      // 몬스터 칸은 이름이 길어 칸 번호를 위쪽으로 옮긴다
+      g.fillText(String(t.id), x + s * 0.32, isMonster ? y - s * 0.34 : y + s * 0.34);
+      let value = isMonster ? this.state.defs.monsters[t.enemy_id]?.name
+        : t.value != null && ['HEAL', 'DAMAGE', 'PUSH', 'CARD_DRAW'].includes(t.type) ? String(t.value) : null;
+      if (t.passDamage) value = `${value ?? ''} ⇢${t.passDamage}`.trim(); // 통과 피해 표시
+      if (value) {
+        g.fillStyle = 'rgba(255,255,255,.8)';
+        g.save();
+        const w = g.measureText(value).width, max = s * 0.95;
+        if (w > max) { g.translate(x, y + s * 0.34); g.scale(max / w, 1); g.fillText(value, 0, 0); }
+        else g.fillText(value, x, y + s * 0.34);
+        g.restore();
+      }
+      if (t.label && (['START', 'GOAL', 'BRANCH', 'WARP'].includes(t.type) || t.passDamage)) {
         g.fillStyle = '#cbd5e1'; g.fillText(t.label, x, y - s * 0.64);
       }
     }

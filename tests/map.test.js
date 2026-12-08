@@ -5,9 +5,9 @@ import { buildMap, analyzeMap, shortestPathToGoal, landingTiles, stronglyConnect
 import { startMove, chooseBranch, pushBack } from '../src/core/MoveEngine.js';
 import { loadBundle, makeState, mutate, types } from './helpers.js';
 
-const map01 = () => loadBundle().map;
+const map01 = () => loadBundle().map; // 픽스처: map_short (구 map_01 배치, 칸 번호 고정)
 
-test('map_01: 무결성 통과 + 순환/분기 포함', () => {
+test('map_short(픽스처): 무결성 통과 + 순환/분기 포함', () => {
   const { errors, warnings } = analyzeMap(map01());
   assert.deepEqual(errors, []);
   const m = buildMap(map01());
@@ -116,4 +116,52 @@ test('후퇴: moveHistory 역추적, 기록 없으면 역방향 연결 사용', 
 test('landingTiles: 분기 양쪽 착지 후보', () => {
   const m = buildMap(map01());
   assert.deepEqual([...landingTiles(m, 4, 2)].sort((a, b) => a - b), [6, 10]);
+});
+
+// ───────── 기본 맵 map_01 (거인의 등뼈 산맥, 30칸 이상) ─────────
+import { readFileSync } from 'node:fs';
+const bigMap = () => JSON.parse(readFileSync(new URL('../data/maps/map_01.json', import.meta.url), 'utf8'));
+
+test('map_01: 30칸 이상 · 최단 경로 30 이상 · 갈림길 3 · 순환 1 · 오류 없음', () => {
+  const d = bigMap();
+  const { errors } = analyzeMap(d);
+  assert.deepEqual(errors, []);
+  const m = buildMap(d);
+  assert.ok(d.tiles.length >= 30, `tiles=${d.tiles.length}`);
+  assert.ok(m.distanceToGoal[m.startTileId] >= 30, `shortest=${m.distanceToGoal[m.startTileId]}`);
+  assert.equal(d.tiles.filter((t) => t.type === 'BRANCH').length, 3);
+  assert.equal(stronglyConnected(m).length, 1);
+  const path = shortestPathToGoal(m, m.startTileId);
+  assert.equal(path.at(-1), m.goalTileId);
+  // 모든 칸에서 결승점 도달 가능
+  for (const t of d.tiles) assert.notEqual(m.distanceToGoal[t.id], undefined, `tile ${t.id} unreachable`);
+});
+
+test('통과 피해(passDamage): 지나가면 피해, 착지 시엔 타일 효과만, 통과로는 쓰러지지 않음', () => {
+  const pass = lineMapWith({ 2: { type: 'DAMAGE', value: 3, passDamage: 2 } });
+  let s = mutate(makeState({ map: pass }), (x) => { x.phase = 'MOVING'; });
+  // 지나가기: 0 → 4 (2번 칸 통과)
+  const a = startMove(s, 'P1:0', 4);
+  assert.equal(a.state.units['P1:0'].hp, a.state.units['P1:0'].baseStats.maxHp - 2);
+  assert.ok(a.events.some((e) => e.type === 'UNIT_DAMAGED' && e.source === 'PASS_HAZARD'));
+  // 착지: 0 → 2 는 통과 피해 없음 (착지 효과는 TILE_EVENT 단계에서 별도 처리)
+  const b = startMove(s, 'P1:0', 2);
+  assert.ok(!b.events.some((e) => e.source === 'PASS_HAZARD'));
+  // HP 1 이면 통과 피해 무시
+  s = mutate(s, (x) => { x.units['P1:0'].hp = 1; });
+  assert.equal(startMove(s, 'P1:0', 4).state.units['P1:0'].hp, 1);
+});
+
+function lineMapWith(extra) {
+  return {
+    mapId: 'line', name: 'line', startTileId: 0, goalTileId: 7, traps: {},
+    tiles: Array.from({ length: 8 }, (_, i) => ({
+      id: i, x: i, y: 0, type: i === 0 ? 'START' : i === 7 ? 'GOAL' : 'NORMAL', next: i === 7 ? [] : [i + 1], ...(extra[i] ?? {}),
+    })),
+  };
+}
+
+test('passDamage 검증: 음수/소수면 무결성 오류', () => {
+  const bad = lineMapWith({ 3: { passDamage: -1 } });
+  assert.ok(analyzeMap(bad).errors.some((e) => e.includes('passDamage')));
 });

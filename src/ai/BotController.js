@@ -21,11 +21,11 @@ import { computeWeights } from '../core/DiceSystem.js';
 export const BOT_PROFILES = Object.freeze({
   BALANCED:   { distance: 3, heal: 1.2, hazard: 1.5, combat: 1.2, risk: 1.2, kill: 8,  death: 14, cardDraw: 1.5,
     cards: { MOVE: 1.0, COMBAT: 1.0, DEBUFF: 1.0, BUFF: 1.0, UTILITY: 1.0 }, useThreshold: 2.5, jitter: 0.3 },
-  RUSHER:     { distance: 5, heal: 0.8, hazard: 1.0, combat: 0.6, risk: 0.9, kill: 4,  death: 10, cardDraw: 1.0,
-    cards: { MOVE: 1.8, COMBAT: 0.6, DEBUFF: 0.9, BUFF: 0.6, UTILITY: 0.8 }, useThreshold: 2.0, jitter: 0.3 },
+  RUSHER:     { distance: 4, heal: 1.2, hazard: 1.6, combat: 0.9, risk: 1.2, kill: 6,  death: 18, cardDraw: 1.0,
+    cards: { MOVE: 1.6, COMBAT: 1.0, DEBUFF: 0.9, BUFF: 0.9, UTILITY: 0.8 }, useThreshold: 2.0, jitter: 0.3 },
   AGGRESSIVE: { distance: 2.5, heal: 0.8, hazard: 1.0, combat: 2.2, risk: 0.7, kill: 14, death: 10, cardDraw: 1.2,
     cards: { MOVE: 0.8, COMBAT: 1.7, DEBUFF: 1.5, BUFF: 1.0, UTILITY: 1.0 }, useThreshold: 2.0, jitter: 0.3 },
-  CAUTIOUS:   { distance: 2.5, heal: 2.2, hazard: 3.0, combat: 0.8, risk: 2.5, kill: 6,  death: 30, cardDraw: 1.5,
+  CAUTIOUS:   { distance: 3.5, heal: 2.0, hazard: 1.8, combat: 1.0, risk: 1.6, kill: 6,  death: 20, cardDraw: 1.5,
     cards: { MOVE: 0.9, COMBAT: 0.8, DEBUFF: 1.0, BUFF: 1.6, UTILITY: 1.1 }, useThreshold: 3.0, jitter: 0.2 },
 });
 export const BOT_MODES = Object.freeze(Object.keys(BOT_PROFILES));
@@ -89,7 +89,9 @@ export class BotController {
     const dist = (u) => s.map.distanceToGoal[u.currentTileId] ?? 999;
     const ratio = (u) => u.hp / getEffectiveStats(s, u).maxHp;
     const leader = getLeader(s, pid);
-    const score = (u) => -dist(u) * (this.mode === 'RUSHER' ? 2 : 1)
+    // RUSHER 도 빈사(HP 40% 미만) 유닛은 앞세우지 않는다 — 한 유닛에 피해가 몰려 전멸하는 것을 방지
+    const rushBias = (u) => (this.mode === 'RUSHER' && ratio(u) >= 0.4 ? 2 : 1);
+    const score = (u) => -dist(u) * rushBias(u) - (ratio(u) < 0.4 ? 4 : 0)
       + (this.mode === 'CAUTIOUS' ? ratio(u) * 6 : 0)
       + (u.id === leader?.id ? 1.5 : 0);
     return [...units].sort((a, b) => score(b) - score(a) || a.slot - b.slot)[0];
@@ -116,7 +118,11 @@ export class BotController {
     let v;
     if (tile.type === TILE.GOAL) v = GOAL_SCORE;
     else if (stepsLeft <= 0 || depth > 24 || !tile.next.length) v = this.landingScore(s, u, tileId, baseDist);
-    else v = Math.max(...tile.next.map((n) => this.bestPathScore(s, u, n, stepsLeft - 1, baseDist, memo, depth + 1)));
+    else {
+      // 통과 피해: 지나가기만 해도 HP 손실 → hazard 가중치로 감점 (HP가 낮을수록 더 크게)
+      const pass = tile.passDamage ? this.w.hazard * tile.passDamage * (1 + (1 - u.hp / getEffectiveStats(s, u).maxHp) * 2) : 0;
+      v = Math.max(...tile.next.map((n) => this.bestPathScore(s, u, n, stepsLeft - 1, baseDist, memo, depth + 1))) - pass;
+    }
     memo.set(key, v);
     return v;
   }

@@ -7,6 +7,7 @@ import { SFX } from './SoundBus.js';
 export const EVENT_TIMINGS = Object.freeze({
   MATCH_STARTED: { durationMs: 400 },
   FIRST_PLAYER_DECIDED: { durationMs: 500 },
+  TURN_ORDER_COMPENSATION: { durationMs: 500 },
   TURN_STARTED: { durationMs: 500 },
   CARDS_DRAWN: { durationMs: 200 },
   CARD_USED: { durationMs: 650, sfxKey: SFX.CARD_PLAY },

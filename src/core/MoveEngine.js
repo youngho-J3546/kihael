@@ -10,6 +10,7 @@
 import { emit, getUnit, runTx, getUnitsOnTile, getLeader } from './GameState.js';
 import { isAlive, collectDiceModifiers } from './CharacterSystem.js';
 import { TILE, isGoal, nextTilesOf, nextStepTowardGoal, directionOf } from './MapGraph.js';
+import { changeHpTx } from './EffectResolver.js';
 
 export const MOVE_STATUS = Object.freeze({ AWAIT_INPUT: 'AWAIT_INPUT', ARRIVED: 'ARRIVED', GOAL: 'GOAL' });
 
@@ -125,6 +126,12 @@ export function continueMoveTx(ctx) {
     if (mv.visitedTileIds.includes(nextId)) emit(ctx, 'LOOP_DETECTED', { unitId: u.id, tileId: nextId, steps: mv.steps });
     else mv.visitedTileIds.push(nextId);
     emit(ctx, 'UNIT_STEP', { unitId: u.id, from: fromId, to: nextId, remaining: mv.remaining, step: mv.steps });
+
+    // 통과 피해(passDamage): 착지하지 않고 지나갈 때만. 통과로는 쓰러지지 않는다(최소 HP 1).
+    const passDmg = s.map.tiles[nextId]?.passDamage ?? 0;
+    if (passDmg > 0 && mv.remaining > 0 && u.hp > 1) {
+      changeHpTx(ctx, u.id, -Math.min(passDmg, u.hp - 1), { source: 'PASS_HAZARD' });
+    }
 
     // GOAL: 남은 이동력과 무관하게 즉시 종료
     if (isGoal(s.map, nextId) && touchGoalTx(ctx, u.id)) {

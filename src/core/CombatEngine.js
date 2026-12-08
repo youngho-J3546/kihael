@@ -203,7 +203,9 @@ export function combatPassTx(ctx, playerId) {
 
 function canCounter(ctx, ref) {
   if (ref.kind === 'MONSTER') return ctx.s.defs.monsters[ref.monsterId].counter ?? !!ctx.s.rules.combat.monsterCounter;
-  return !!ctx.s.rules.combat.unitCounter || hasFlag(ctx.s, ctx.s.units[ref.unitId], 'counter');
+  const u = ctx.s.units[ref.unitId];
+  if (hasFlag(ctx.s, u, 'blocksAction')) return false; // 기절 등 행동 불가 상태면 반격 불가
+  return !!ctx.s.rules.combat.unitCounter || hasFlag(ctx.s, u, 'counter');
 }
 
 /** 1회 공격 교환 A→D */

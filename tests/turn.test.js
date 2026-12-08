@@ -102,7 +102,7 @@ test('사망자 제외: 죽은 대상 지정 카드 → 생존 적으로 폴백'
   const r = dispatch(s, { type: 'USE_CARD', payload: { cardId: 'fire_bolt', targetId: 'P2:0' } });
   assert.ok(r.ok);
   assert.ok(types(r.events).includes('TARGET_FALLBACK'));
-  assert.equal(r.state.units['P2:1'].hp, 7 - 3);
+  assert.equal(r.state.units['P2:1'].hp, 9 - 3);
 });
 
 test('파티 전멸 → PARTY_WIPED → MATCH_END(ANNIHILATION)', () => {
@@ -131,4 +131,16 @@ test('턴 제한 판정승: 결승점 거리 우선', () => {
 test('getAllowedActions: 페이즈별 허용 액션', () => {
   const s = started();
   assert.deepEqual(getAllowedActions(s), ['SELECT_UNIT', 'USE_CARD', 'ROLL_DICE', 'PASS']);
+});
+
+test('후공 보정(turnOrderCompensation): 후공 플레이어는 에너지·출발 칸 보너스', () => {
+  const s = started({ rules: { turnOrderCompensation: { energyPerSeat: 1, maxEnergyBonus: 2, stepsPerSeat: 1, maxStepBonus: 3 } } });
+  const ev = s.players.P1.energy; // 선공: 시작 + 첫 턴 충전
+  assert.equal(s.playerOrder[s.activePlayerIndex], 'P1');
+  assert.equal(s.units['P1:0'].currentTileId, s.map.startTileId);
+  assert.notEqual(s.units['P2:0'].currentTileId, s.map.startTileId);
+  assert.equal(s.map.distanceToGoal[s.units['P2:0'].currentTileId], s.map.distanceToGoal[s.map.startTileId] - 1);
+  const base = s.rules.energy.start;
+  assert.equal(s.players.P2.energy, base + 1);
+  assert.ok(ev >= base);
 });

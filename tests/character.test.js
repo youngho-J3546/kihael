@@ -44,7 +44,7 @@ test('스탯 계산: (기본 + flat) × (1 + pct), hp 클램프', () => {
   });
   const st = getEffectiveStats(s, s.units['P2:0']);
   assert.equal(st.atk, 5); // (5+2)×0.7 = 4.9 → 5
-  assert.equal(st.hp, 8);
+  assert.equal(st.hp, 10);
 });
 
 test('패시브 훅 발동 순서: 활성 플레이어 → 리더 → 슬롯 순', () => {

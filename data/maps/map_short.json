@@ -1,0 +1,48 @@
+{
+  "mapId": "map_short",
+  "name": "안개 계곡 (빠른 연습)",
+  "width": 19,
+  "height": 8,
+  "startTileId": 0,
+  "goalTileId": 25,
+  "traps": {
+    "spike_trap": {
+      "name": "가시 함정",
+      "damage": 2
+    },
+    "frost_trap": {
+      "name": "서리 함정",
+      "damage": 1,
+      "status": "freeze",
+      "duration": 1
+    }
+  },
+  "tiles": [
+    {"id":0,"x":0,"y":4,"type":"START","next":[1],"label":"출발"},
+    {"id":1,"x":1,"y":4,"type":"NORMAL","next":[2]},
+    {"id":2,"x":2,"y":4,"type":"CARD_DRAW","next":[3],"value":1},
+    {"id":3,"x":3,"y":4,"type":"NORMAL","next":[4]},
+    {"id":4,"x":4,"y":4,"type":"MONSTER","next":[5],"enemy_id":"slime"},
+    {"id":5,"x":5,"y":4,"type":"BRANCH","next":[6,10],"label":"갈림길","branchLabels":{"6":"숲길(지름길·위험)","10":"해안길(우회·안전)"}},
+    {"id":6,"x":6,"y":3,"type":"TRAP","next":[7],"trap_id":"frost_trap"},
+    {"id":7,"x":7,"y":2,"type":"MONSTER","next":[8],"enemy_id":"goblin"},
+    {"id":8,"x":8,"y":2,"type":"DAMAGE","next":[9],"value":2},
+    {"id":9,"x":9,"y":3,"type":"NORMAL","next":[15]},
+    {"id":10,"x":6,"y":5,"type":"NORMAL","next":[11]},
+    {"id":11,"x":7,"y":6,"type":"HEAL","next":[12],"value":3},
+    {"id":12,"x":8,"y":6,"type":"CARD_DRAW","next":[13],"value":1},
+    {"id":13,"x":9,"y":6,"type":"WARP","next":[14],"value":17,"label":"순풍 포탈"},
+    {"id":14,"x":10,"y":5,"type":"NORMAL","next":[15]},
+    {"id":15,"x":11,"y":4,"type":"NORMAL","next":[16]},
+    {"id":16,"x":12,"y":4,"type":"BRANCH","next":[17,20],"label":"수련장 입구","branchLabels":{"17":"결승로","20":"수련장 순환로"}},
+    {"id":17,"x":13,"y":4,"type":"NORMAL","next":[18]},
+    {"id":18,"x":14,"y":4,"type":"PUSH","next":[19],"value":2,"label":"역풍"},
+    {"id":19,"x":15,"y":4,"type":"TRAP","next":[23],"trap_id":"spike_trap"},
+    {"id":20,"x":12,"y":6,"type":"CARD_DRAW","next":[21],"value":1},
+    {"id":21,"x":13,"y":6,"type":"MONSTER","next":[22],"enemy_id":"ember_imp"},
+    {"id":22,"x":13,"y":5,"type":"HEAL","next":[16],"value":2,"label":"순환로 출구"},
+    {"id":23,"x":16,"y":4,"type":"MONSTER","next":[24],"enemy_id":"stone_golem"},
+    {"id":24,"x":17,"y":4,"type":"NORMAL","next":[25]},
+    {"id":25,"x":18,"y":4,"type":"GOAL","next":[],"label":"결승점"}
+  ]
+}

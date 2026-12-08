@@ -14,6 +14,7 @@ export function formatEvent(e, s) {
   switch (e.type) {
     case 'MATCH_STARTED': return `🎲 경기 시작 — 맵 ${s.map.name}`;
     case 'FIRST_PLAYER_DECIDED': return `선공: ${pn(e.playerId)}`;
+    case 'TURN_ORDER_COMPENSATION': return `⚖ 후공 보정: ${pn(e.playerId)} ${[e.steps && `출발 +${e.steps}칸`, e.energy && `에너지 +${e.energy}`, e.cards && `카드 +${e.cards}`].filter(Boolean).join(', ')}`;
     case 'TURN_STARTED': return `── ${e.turn}턴 · ${pn(e.playerId)} 차례 ──`;
     case 'CARDS_DRAWN': return `${pn(e.playerId)} 카드 ${e.cards.length}장 드로우`;
     case 'DECK_RESHUFFLED': return `${pn(e.playerId)} 덱 재셔플 (${e.deckSize}장)`;
@@ -31,7 +32,7 @@ export function formatEvent(e, s) {
     case 'TILE_EVENT': return ['NORMAL', 'START', 'BRANCH'].includes(e.tileType) ? null : `📍 ${un(e.unitId)} → ${e.tileId}번 (${e.tileType})`;
     case 'TRAP_TRIGGERED': return `⚠ 함정 발동!`;
     case 'UNIT_HEALED': return `💚 ${un(e.unitId)} HP +${e.amount} (${e.hp}/${e.maxHp})`;
-    case 'UNIT_DAMAGED': return `💥 ${un(e.unitId)} HP -${e.amount} (${e.hp}/${e.maxHp})`;
+    case 'UNIT_DAMAGED': return `💥 ${un(e.unitId)} HP -${e.amount} (${e.hp}/${e.maxHp})${e.source === 'PASS_HAZARD' ? ' · 통과 피해' : ''}`;
     case 'SHIELD_ABSORBED': return `◈ ${un(e.unitId)} 보호막이 ${e.absorbed} 흡수`;
     case 'STATUS_APPLIED': return `${un(e.unitId)} ${statusKo(e.statusId)} 부여 (${e.expires === 'COMBAT' ? '전투 중' : `${e.duration}턴`})`;
     case 'STATUS_EXPIRED': return `${un(e.unitId)} ${statusKo(e.statusId)} 해제`;

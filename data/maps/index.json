@@ -1,0 +1,13 @@
+{
+  "maps": [
+    {
+      "id": "map_01",
+      "name": "거인의 등뼈 산맥",
+      "default": true
+    },
+    {
+      "id": "map_short",
+      "name": "안개 계곡 (빠른 연습)"
+    }
+  ]
+}

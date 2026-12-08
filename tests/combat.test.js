@@ -123,3 +123,26 @@ test('전투 카드 트리거: 분쇄(방어 붕괴 시 기절)', () => {
   assert.ok(types(r.events).includes('DEFENSE_BROKEN'));
   // 트리거 직접 등록 버전은 effects.test.js 에서 카드 흐름으로 검증
 });
+
+test('반격 불가: 전투 중 기절한 방어자는 반격하지 않는다', async () => {
+  const { started: st, mutate: mu, dispatch: dp } = await import('./helpers.js');
+  let s = st({
+    map: { mapId: 'm', name: 'm', startTileId: 0, goalTileId: 3, traps: {}, tiles: [
+      { id: 0, x: 0, y: 0, type: 'START', next: [1] }, { id: 1, x: 1, y: 0, type: 'NORMAL', next: [2] },
+      { id: 2, x: 2, y: 0, type: 'NORMAL', next: [3] }, { id: 3, x: 3, y: 0, type: 'GOAL', next: [] }] },
+    players: [
+      { id: 'P1', party: { members: ['ember_sage'] }, deck: ['shatter', 'shatter', 'shatter', 'shatter'] },
+      { id: 'P2', party: { members: ['iron_warden'] }, deck: [] },
+    ],
+  });
+  s = mu(s, (x) => {
+    x.units['P2:0'].currentTileId = 1; x.players.P1.energy = 5;
+    x.units['P1:0'].diceMods.push({ channel: 'MOVE', kind: 'fixedFace', op: 'set', value: 1, expires: 'ROLL' });
+    x.units['P1:0'].diceMods.push({ channel: 'ATTACK', kind: 'fixedFace', op: 'set', value: 5, expires: 'COMBAT' });
+    x.units['P2:0'].diceMods.push({ channel: 'DEFENSE', kind: 'fixedFace', op: 'set', value: 1, expires: 'COMBAT' });
+  });
+  let r = dp(s, { type: 'ROLL_DICE' });
+  r = dp(r.state, { type: 'USE_CARD', payload: { cardId: 'shatter' } });
+  assert.ok(r.events.some((e) => e.type === 'STATUS_APPLIED' && e.statusId === 'stun'));
+  assert.ok(!r.events.some((e) => e.type === 'COMBAT_DICE_ROLLED' && e.isCounter));
+});

@@ -7,6 +7,7 @@
   "drawPerTurn": 1,
   "maxCardsPerTurn": 2,
   "firstPlayer": "ROLL",
+  "turnOrderCompensation": { "energyPerSeat": 1, "maxEnergyBonus": 2, "cardsPerSeat": 0, "maxCardBonus": 1, "stepsPerSeat": 1, "maxStepBonus": 3 },
   "energy": { "start": 2, "perTurn": 2, "max": 6 },
   "party": {
     "minSize": 1,
@@ -41,7 +42,7 @@
     "minDamageOnBreak": 1,
     "maxCardsPerSide": 1,
     "monsterCounter": true,
-    "unitCounter": false,
+    "unitCounter": true,
     "victoryBonus": { "drawCards": 1, "heal": 0 },
     "onDefenseBroken": []
   },

@@ -42,6 +42,7 @@ export function analyzeMap(data, { monsterIds = null } = {}) {
       else if (monsterIds && !monsterIds.has(t.enemy_id)) errors.push(`${at}: 알 수 없는 enemy_id "${t.enemy_id}"`);
     }
     if (t.type === TILE.TRAP && t.trap_id && !data.traps?.[t.trap_id]) errors.push(`${at}: 알 수 없는 trap_id "${t.trap_id}"`);
+    if (t.passDamage != null && !(Number.isInteger(t.passDamage) && t.passDamage >= 0)) errors.push(`${at}: passDamage 는 0 이상 정수`);
     if ([TILE.HEAL, TILE.DAMAGE, TILE.PUSH, TILE.CARD_DRAW].includes(t.type) && t.value != null && !(Number.isInteger(t.value) && t.value >= 0)) {
       errors.push(`${at}: value 는 0 이상 정수`);
     }

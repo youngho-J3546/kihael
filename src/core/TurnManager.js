@@ -13,7 +13,7 @@ import { isAlive, canAct, canMove, getLeader, getEffectiveStats, collectDiceModi
 import {
   drawCardsTx, applyTurnStartDotsTx, tickStatusesTx, resolveTileEventTx, useCardTx,
 } from './EffectResolver.js';
-import { beginMoveTx, continueMoveTx, chooseBranchTx, resolvePassEncounterTx, MOVE_STATUS } from './MoveEngine.js';
+import { beginMoveTx, continueMoveTx, chooseBranchTx, resolvePassEncounterTx, MOVE_STATUS, advanceStepsTx } from './MoveEngine.js';
 import { startCombatTx, combatUseCardTx, combatPassTx } from './CombatEngine.js';
 import { rollDice, sampleFace, normalizeWeights } from './DiceSystem.js';
 
@@ -78,6 +78,30 @@ function reject(state, action, type, reason) {
 
 const err = (code) => ({ error: code });
 
+/**
+ * 후공 보정 (rules.turnOrderCompensation): 선공 순서상 k번째(0부터) 플레이어에게
+ * 시작 에너지 +min(k × energyPerSeat, maxEnergyBonus), 카드 +min(k × cardsPerSeat, maxCardBonus),
+ * 출발 칸 +min(k × stepsPerSeat, maxStepBonus) (파티 전원이 최단 경로로 전진).
+ */
+function applyTurnOrderCompensation(ctx) {
+  const s = ctx.s;
+  const c = s.rules.turnOrderCompensation;
+  if (!c) return;
+  const n = s.playerOrder.length;
+  for (let k = 1; k < n; k++) {
+    const pid = s.playerOrder[(s.activePlayerIndex + k) % n];
+    const energy = Math.min(k * (c.energyPerSeat ?? 0), c.maxEnergyBonus ?? Infinity);
+    const cards = Math.min(k * (c.cardsPerSeat ?? 0), c.maxCardBonus ?? Infinity);
+    const steps = Math.min(k * (c.stepsPerSeat ?? 0), c.maxStepBonus ?? Infinity);
+    if (!energy && !cards && !steps) continue;
+    const p = s.players[pid];
+    p.energy = Math.min(p.energy + energy, s.rules.energy?.max ?? Infinity);
+    emit(ctx, 'TURN_ORDER_COMPENSATION', { playerId: pid, seat: k, energy, cards, steps });
+    if (cards) drawCardsTx(ctx, pid, cards);
+    if (steps) for (const uid of p.unitIds) advanceStepsTx(ctx, uid, steps, { source: 'TURN_ORDER' });
+  }
+}
+
 // ───────────────────────── 액션 핸들러 (입력 상태) ─────────────────────────
 const handlers = {
   START_MATCH(ctx) {
@@ -90,6 +114,7 @@ const handlers = {
     firePassivesTx(ctx, HOOK.ON_MATCH_START, Object.keys(s.units), {});
     s.activePlayerIndex = decideFirstPlayer(ctx);
     emit(ctx, 'FIRST_PLAYER_DECIDED', { playerId: getActivePlayerId(s) });
+    applyTurnOrderCompensation(ctx);
     setPhase(ctx, PHASE.TURN_START);
   },
 
