@@ -323,7 +323,8 @@ export class GameApp {
     window.addEventListener('keydown', (ev) => this.onKey(ev));
     $('#btn-speed').onclick = () => { this.queue.setSpeed(this.queue.speed === 1 ? 2 : 1); this.renderHud(); };
     $('#btn-sound').onclick = () => { this.sound.enabled = !this.sound.enabled; this.renderHud(); };
-    $('#btn-new').onclick = () => { if (confirm('새 경기를 시작할까요?')) { this.queue.skipAll(); this.state = null; this.showSetup(); } };
+    // 설정 화면이 곧 확인 단계 (confirm() 은 샌드박스 프레임에서 차단될 수 있음)
+    $('#btn-new').onclick = () => { this.queue.skipAll(); clearTimeout(this.botTimer); this.showSetup(); };
   }
 
   selectCard(cardId) {
