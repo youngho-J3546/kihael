@@ -1,0 +1,62 @@
+{
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "maxTurns": 30,
+  "handLimit": 5,
+  "startingHand": 3,
+  "drawPerTurn": 1,
+  "maxCardsPerTurn": 2,
+  "firstPlayer": "ROLL",
+  "energy": { "start": 2, "perTurn": 2, "max": 6 },
+  "party": {
+    "minSize": 1,
+    "maxSize": 4,
+    "defaultSize": 3,
+    "allowDuplicateChars": false,
+    "maxPartyCost": 9,
+    "goalRule": "ANY_MEMBER"
+  },
+  "dice": {
+    "faces": [1, 2, 3, 4, 5, 6],
+    "defaultWeights": [1, 1, 1, 1, 1, 1],
+    "minMove": 0,
+    "maxMove": null,
+    "maxDiceCount": 3
+  },
+  "move": {
+    "maxStepsPerTurn": 64,
+    "historyLimit": 32,
+    "passEncounter": true
+  },
+  "tileDefaults": { "HEAL": 3, "DAMAGE": 2, "CARD_DRAW": 1, "PUSH": 1 },
+  "elements": {
+    "list": ["FIRE", "WATER", "WIND", "EARTH", "NEUTRAL"],
+    "advantage": { "FIRE": ["WIND"], "WIND": ["EARTH"], "EARTH": ["WATER"], "WATER": ["FIRE"] },
+    "advantageMultiplier": 1.25,
+    "disadvantageMultiplier": 0.8,
+    "neutralMultiplier": 1.0
+  },
+  "combat": {
+    "critOnFaces": [6],
+    "minDamageOnBreak": 1,
+    "maxCardsPerSide": 1,
+    "monsterCounter": true,
+    "unitCounter": false,
+    "victoryBonus": { "drawCards": 1, "heal": 0 },
+    "onDefenseBroken": []
+  },
+  "statusEffects": {
+    "freeze":     { "name": "빙결", "kind": "DEBUFF", "flags": { "blocksMove": true } },
+    "stun":       { "name": "기절", "kind": "DEBUFF", "flags": { "blocksMove": true, "blocksAction": true } },
+    "no_move":    { "name": "속박", "kind": "DEBUFF", "flags": { "blocksMove": true } },
+    "poison":     { "name": "독",   "kind": "DEBUFF", "dot": 1 },
+    "burn":       { "name": "화상", "kind": "DEBUFF", "dot": 2 },
+    "slow":       { "name": "둔화", "kind": "DEBUFF", "modifiers": [ { "channel": "MOVE", "kind": "value", "op": "add", "value": -2 } ] },
+    "weaken":     { "name": "약화", "kind": "DEBUFF", "stats": { "atk": { "pct": -0.3 } } },
+    "vulnerable": { "name": "취약", "kind": "DEBUFF", "damageTakenMult": 1.3 },
+    "shield":     { "name": "보호막", "kind": "BUFF", "absorb": true },
+    "guard":      { "name": "수호", "kind": "BUFF", "stats": { "def": { "flat": 2 } } },
+    "rage":       { "name": "격노", "kind": "BUFF", "stats": { "atk": { "flat": 2 } } },
+    "counter":    { "name": "반격 태세", "kind": "BUFF", "flags": { "counter": true } }
+  }
+}

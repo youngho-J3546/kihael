@@ -1,0 +1,8 @@
+{
+  "monsters": [
+    { "id": "slime",       "name": "늪지 슬라임",  "element": "WATER", "hp": 4,  "atk": 2, "def": 1, "rewardCardCount": 1, "rewardHeal": 0 },
+    { "id": "goblin",      "name": "고블린 약탈꾼", "element": "EARTH", "hp": 6,  "atk": 3, "def": 2, "rewardCardCount": 1, "rewardHeal": 1 },
+    { "id": "ember_imp",   "name": "잿불 임프",    "element": "FIRE",  "hp": 5,  "atk": 4, "def": 1, "rewardCardCount": 1, "rewardHeal": 0 },
+    { "id": "stone_golem", "name": "돌 골렘",      "element": "EARTH", "hp": 10, "atk": 4, "def": 4, "rewardCardCount": 2, "rewardHeal": 2 }
+  ]
+}

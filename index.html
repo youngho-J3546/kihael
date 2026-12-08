@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>주사위 행로 · Dice Road</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <div class="hud-left"><span class="logo">🎲 주사위 행로</span><span id="hud-turn"></span><span id="hud-phase"></span></div>
+      <div id="hud-players"></div>
+      <div class="hud-right">
+        <button id="btn-speed" title="재생 속도">1x</button>
+        <button id="btn-sound" title="사운드">🔊</button>
+        <button id="btn-new" title="새 경기">⟲</button>
+      </div>
+    </header>
+    <main id="stage">
+      <section id="board-wrap">
+        <canvas id="board"></canvas>
+        <div id="dice-overlay"></div>
+        <div id="combat-modal"></div>
+        <div id="banner"></div>
+      </section>
+      <aside id="side">
+        <h3>이벤트 로그</h3>
+        <div id="log"></div>
+      </aside>
+    </main>
+    <footer id="dock">
+      <div id="hand-owner"></div>
+      <div id="hand"></div>
+      <div id="dock-actions"></div>
+    </footer>
+  </div>
+  <div id="setup"></div>
+  <div id="result"></div>
+  <div id="toast"></div>
+  <div id="tip"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

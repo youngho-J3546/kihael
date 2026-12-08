@@ -1,0 +1,13 @@
+{
+  "name": "dice-road",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "2~4인 턴제 전략 보드 RPG (주사위 보드 RPG 장르 오마주, 오리지널 콘텐츠)",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "sim": "node scripts/simulate.js",
+    "start": "node scripts/serve.js",
+    "validate": "node scripts/validate-data.js"
+  }
+}
