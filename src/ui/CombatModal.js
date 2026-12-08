@@ -4,9 +4,10 @@ import { ELEMENT_COLORS } from './BoardRenderer.js';
 
 const ELEMENT_KO = { FIRE: '화', WATER: '수', WIND: '풍', EARTH: '지', NEUTRAL: '무' };
 
-function fighterHTML(v, side) {
+function fighterHTML(v, side, portrait = '') {
   const pct = Math.max(0, Math.round((v.hp / v.maxHp) * 100));
   return `<div class="fighter ${side}" data-key="${v.key}">
+    ${portrait ? `<img class="f-sprite" src="${portrait}" alt="">` : ''}
     <div class="f-head"><span class="elem" style="background:${ELEMENT_COLORS[v.element]}">${ELEMENT_KO[v.element] ?? v.element}</span>
       <b>${v.name}</b>${v.kind === 'MONSTER' ? ' <small>몬스터</small>' : ''}</div>
     <div class="hpbar"><i style="width:${pct}%"></i><span>${v.hp}/${v.maxHp}</span></div>
@@ -15,8 +16,9 @@ function fighterHTML(v, side) {
 }
 
 export class CombatModal {
-  constructor(root) {
+  constructor(root, { portraitOf = () => '' } = {}) {
     this.root = root;
+    this.portraitOf = portraitOf;
     this.fighters = {};
   }
 
@@ -24,7 +26,7 @@ export class CombatModal {
     this.fighters = { [e.attacker.key]: e.attacker, [e.defender.key]: e.defender };
     this.root.innerHTML = `<div class="combat-card">
       <div class="combat-title">⚔ 전투</div>
-      <div class="fighters">${fighterHTML(e.attacker, 'atk')}<div class="vs">VS</div>${fighterHTML(e.defender, 'def')}</div>
+      <div class="fighters">${fighterHTML(e.attacker, 'atk', this.portraitOf(e.attacker))}<div class="vs">VS</div>${fighterHTML(e.defender, 'def', this.portraitOf(e.defender))}</div>
       <div class="combat-phase"></div><div class="combat-calc"></div><div class="combat-pop"></div></div>`;
     this.root.classList.add('show');
   }
@@ -54,6 +56,14 @@ export class CombatModal {
       <br><code>${e.formula}</code>`;
     pop.className = `combat-pop show ${e.crit ? 'crit' : ''}`;
     pop.textContent = e.damage > 0 ? `${e.crit ? 'CRITICAL! ' : ''}-${e.damage}${e.defenseBroken ? ' 방어 붕괴!' : ''}` : '막아냈다!';
+    // 공격 측 돌진 + 방어 측 피격 흔들림 (CSS 애니메이션 재시작)
+    const anim = (key, cls) => {
+      const el = this.root.querySelector(`.fighter[data-key="${CSS.escape(key)}"] .f-sprite`);
+      if (!el) return;
+      el.classList.remove('lunge', 'hit'); void el.offsetWidth; el.classList.add(cls);
+    };
+    anim(e.attackerKey, 'lunge');
+    if (e.damage > 0) anim(e.defenderKey, 'hit');
     const target = this.fighters[e.defenderKey];
     if (target) this.setHp(e.defenderKey, Math.max(0, target.hp - e.damage));
   }

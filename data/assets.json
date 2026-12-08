@@ -1,0 +1,6 @@
+{
+  "_comment": "이미지 에셋 매니페스트. 비워 두면 전부 코드 픽셀아트로 그린다. 형식과 제작 규격은 docs/ASSETS.md 참고.",
+  "tiles": {},
+  "units": {},
+  "portraits": {}
+}

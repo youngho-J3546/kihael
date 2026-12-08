@@ -10,6 +10,7 @@ import { AnimationQueue } from './AnimationQueue.js';
 import { SoundBus, attachWebAudioSynth } from './SoundBus.js';
 import { BoardRenderer, PLAYER_COLORS, ELEMENT_COLORS } from './BoardRenderer.js';
 import { DiceAnimator } from './DiceAnimator.js';
+import { portraitURL } from './PixelArt.js';
 import { CombatModal } from './CombatModal.js';
 import { ViewModel } from './ViewModel.js';
 import { formatEvent, phaseKo, statusKo } from './EventFormatter.js';
@@ -26,18 +27,19 @@ const DEFAULT_PARTIES = [
 ];
 
 export class GameApp {
-  constructor(root, bundle) {
+  constructor(root, bundle, { assets = null } = {}) {
     this.root = root;
     this.bundle = bundle;
+    this.assets = assets;
     this.state = null;
     this.view = null;
     this.bots = {};
     this.targeting = null; // { cardId, targetType, window }
     this.sound = new SoundBus({ enabled: true });
     attachWebAudioSynth(this.sound);
-    this.renderer = new BoardRenderer($('#board'));
+    this.renderer = new BoardRenderer($('#board'), { assets });
     this.diceAnim = new DiceAnimator($('#dice-overlay'));
-    this.combatModal = new CombatModal($('#combat-modal'));
+    this.combatModal = new CombatModal($('#combat-modal'), { portraitOf: (v) => this.portraitOf(v) });
     this.queue = new AnimationQueue({
       soundBus: this.sound,
       onEvent: (e, info) => this.presentEvent(e, info),
@@ -46,6 +48,16 @@ export class GameApp {
     });
     this.bindGlobal();
     this.showSetup();
+  }
+
+  /** 초상 이미지 URL: 등록된 이미지 에셋 → 없으면 픽셀아트. v = {charId|monsterId|unitId, element} */
+  portraitOf(v) {
+    const chars = this.bundle.characters.characters;
+    const mons = this.bundle.monsters.monsters;
+    const charId = v.charId ?? (v.unitId && this.state?.units[v.unitId]?.charId);
+    const def = charId ? chars.find((c) => c.id === charId) : mons.find((m) => m.id === v.monsterId);
+    if (!def) return '';
+    return this.assets?.portrait?.(def.id) ?? portraitURL(def.look ?? {}, def.element, 4);
   }
 
   // ───────────── 설정 화면 ─────────────
@@ -82,7 +94,8 @@ export class GameApp {
         el.style.display = i < n ? '' : 'none';
         const members = [0, 1, 2].map((k) => $(`[name=m${k}]`, el).value).filter(Boolean);
         const r = validateParty(rules, Object.fromEntries(chars.map((c) => [c.id, c])), { members });
-        $('.party-info', el).innerHTML = r.ok ? `<span class="ok">코스트 ${r.cost}/${rules.party.maxPartyCost} ✓</span>` : `<span class="err">${r.errors.map((e) => esc(e.message)).join(' · ')}</span>`;
+        const faces = members.map((id) => `<img class="mini" src="${this.portraitOf({ charId: id })}" alt="">`).join('');
+        $('.party-info', el).innerHTML = faces + (r.ok ? `<span class="ok">코스트 ${r.cost}/${rules.party.maxPartyCost} ✓</span>` : `<span class="err">${r.errors.map((e) => esc(e.message)).join(' · ')}</span>`);
         if (i < n && !r.ok) ok = false;
       });
       $('#start-btn').disabled = !ok;
@@ -164,7 +177,7 @@ export class GameApp {
       case 'DICE_ROLLED':
         this.diceAnim.roll({ dice: e.dice, value: e.value, trace: e.trace, durationMs, label: `${s.units[e.unitId].name} 이동` });
         break;
-      case 'UNIT_DAMAGED': this.renderer.popText(this.view.units[e.unitId]?.tileId, `-${e.amount}`, '#f87171'); this.combatModal.setHp(e.unitId, e.hp); break;
+      case 'UNIT_DAMAGED': this.renderer.flashUnit(e.unitId); this.renderer.popText(this.view.units[e.unitId]?.tileId, `-${e.amount}`, '#f87171'); this.combatModal.setHp(e.unitId, e.hp); break;
       case 'UNIT_HEALED': this.renderer.popText(this.view.units[e.unitId]?.tileId, `+${e.amount}`, '#4ade80'); break;
       case 'STATUS_APPLIED': this.renderer.popText(this.view.units[e.unitId]?.tileId, statusKo(e.statusId), '#c4b5fd'); break;
       case 'CARD_USED': this.toast(`🃏 ${s.players[e.playerId].name}: ${s.defs.abilities[e.cardId].name}`); break;
@@ -202,7 +215,7 @@ export class GameApp {
       return `<div class="pcard ${pid === active ? 'active' : ''}" style="--pc:${PLAYER_COLORS[i]}">
         <div class="pname">${esc(p.name)}${p.isBot ? ' <small>BOT</small>' : ''} <span class="dist" title="결승점 잔여 거리">🏁${Number.isFinite(dist) ? dist : '-'}</span> <span title="에너지">⚡${p.energy}</span> <span title="핸드">🂠${p.hand.length}</span></div>
         <div class="portraits">${units.map((u) => `<div class="por ${u.alive ? '' : 'dead'} ${p.leaderId === u.id ? 'leader' : ''}" title="${esc(u.name)} ${u.hp}/${u.maxHp}${u.statuses.length ? ' · ' + u.statuses.map(statusKo).join(',') : ''}" data-unit="${u.id}">
-          <span class="face" style="border-color:${ELEMENT_COLORS[u.element]}">${esc(u.name.split(' ').pop()[0])}</span>
+          <img class="face" style="border-color:${ELEMENT_COLORS[u.element]}" src="${this.portraitOf({ unitId: u.id })}" alt="${esc(u.name)}">
           <span class="hp"><i style="width:${Math.round((u.hp / u.maxHp) * 100)}%"></i></span></div>`).join('')}</div></div>`;
     }).join('');
     $('#btn-speed').textContent = `${this.queue.speed}x`;

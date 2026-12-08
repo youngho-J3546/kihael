@@ -25,7 +25,7 @@ npm run validate     # 데이터 스키마 검증
 | `src/core/EffectResolver.js` | 카드 검증·사용, `{op, params}` 효과 DSL 실행기, 버프 수명, 덱/드로우, 타일 이벤트 |
 | `src/core/DataValidator.js` / `DataLoader.js` | 통합 스키마 검증 / Node·브라우저 공용 로더 |
 | `src/ai/BotController.js` | CPU 의사결정 (성향 4종) |
-| `src/ui/*` | `AnimationQueue`, `SoundBus`, `BoardRenderer`, `DiceAnimator`, `CombatModal`, `ViewModel`, `GameApp` |
+| `src/ui/*` | `AnimationQueue`, `SoundBus`, `BoardRenderer`(쿼터뷰), `PixelArt`(도트 스프라이트), `AssetStore`(이미지 에셋 폴백), `DiceAnimator`, `CombatModal`, `ViewModel`, `GameApp` |
 | `data/*.json`, `data/maps/*.json` | 규칙·캐릭터(+패시브)·카드·몬스터·맵. 모든 수치는 여기에만 존재 |
 | `scripts/` | `simulate.js`(봇 대전), `validate-data.js`, `serve.js`(정적 서버) |
 
@@ -110,11 +110,14 @@ npm run validate     # 데이터 스키마 검증
 
 ```
 ┌ HUD: 턴/최대 · 활성 플레이어·페이즈 · 플레이어별 초상화/HP/🏁잔여 거리/⚡/🂠 · 1x/2x · 사운드 · 새 경기 ┐
-│ 보드 캔버스 (타일 그래프, 분기 점선, 워프 곡선, 말/HP/상태 아이콘,   │ 이벤트 로그   │
+│ 보드 캔버스 (쿼터뷰 픽셀아트 블록·소품, 분기 화살표, 워프 호, 말/HP/상태, │ 이벤트 로그   │
 │ 분기 후보 하이라이트, 주사위 오버레이, 전투 모달, 배너, 툴팁)           │ (스크롤)     │
 └ 도크: 핸드(코스트·타이밍·대상·설명·사용불가 사유) · 상황별 버튼(굴림/분기/습격/전투 패스/대상 선택) ┘
 ```
 - `AnimationQueue`: 코어 이벤트를 `durationMs / speed` 간격으로 하나씩 재생한다. 재생 중에는 입력을 잠그고(`locked`), 큐가 비면 잠금을 풀고 `onIdle` → 다음 사람 입력 또는 봇 차례로 넘어간다. 0ms 이벤트는 한 틱에 묶어 처리한다. `Enter`·스킵 버튼은 `skipAll`.
+- **그래픽: 쿼터뷰 픽셀아트.** `BoardRenderer` 는 맵 격자를 2:1 아이소메트릭으로 투영해 풀밭 섬 위에 돌길 블록(타일 종류별 텍스처·소품: 상자/하트/가시/표지판/깃발/포탈)을 올리고, 화면 Y 순으로 몬스터·말을 그린다. 정적 레이어는 리사이즈 때만 다시 그린다.
+- `PixelArt.js`: 16×16 도트 스프라이트를 문자열 도트맵 + 팔레트로 조합한다. 캐릭터·몬스터 외형은 `characters.json`·`monsters.json` 의 `look`(`head`·`item`·`body`·색상) 으로 정의하며, 걷기(깡충)·대기(호흡)·피격(흰 깜빡임) 프레임이 있다. HUD·설정·전투 창 초상도 같은 스프라이트를 쓴다.
+- `AssetStore` + `data/assets.json`: 생성/제작한 PNG 를 등록하면 해당 타일·유닛만 이미지로 교체, 미등록·로드 실패는 픽셀아트로 폴백. 규격과 이미지/사운드 생성 프롬프트는 [docs/ASSETS.md](docs/ASSETS.md).
 - `ViewModel`: 렌더러는 최종 상태가 아니라 지금까지 재생된 시점의 위치·HP 를 그린다(칸 단위 이동 트윈).
 - 사운드 키 10종(`SFX_DICE_ROLL … SFX_VICTORY`)을 `SoundBus` 로 발행한다. 오디오 파일 없이 Web Audio 신스로 재생.
 - 조작: Space 굴림, 숫자키 분기, Enter 기본 경로/연출 스킵, Esc 대상 선택 취소, 보드 클릭으로 분기·대상·유닛 선택.

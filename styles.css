@@ -21,7 +21,7 @@ kbd { font-size: 11px; padding: 0 4px; border: 1px solid #475569; border-radius:
 .pname small { color: var(--muted); }
 .portraits { display: flex; gap: 6px; margin-top: 3px; }
 .por { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.por .face { width: 24px; height: 24px; border-radius: 50%; border: 2px solid; display: grid; place-items: center; background: #1e293b; font-size: 12px; font-weight: 700; }
+.por .face { width: 30px; height: 30px; border-radius: 8px; border: 2px solid; background: #1e293b; image-rendering: pixelated; object-fit: contain; }
 .por.leader .face { box-shadow: 0 0 0 2px #fff; }
 .por.dead { opacity: .3; filter: grayscale(1); }
 .por .hp { width: 28px; height: 4px; background: #1e293b; border-radius: 2px; overflow: hidden; }
@@ -29,7 +29,7 @@ kbd { font-size: 11px; padding: 0 4px; border: 1px solid #475569; border-radius:
 .hud-right { display: flex; gap: 6px; }
 
 #stage { display: grid; grid-template-columns: 1fr 300px; min-height: 0; }
-#board-wrap { position: relative; min-height: 0; }
+#board-wrap { position: relative; min-height: 0; background: radial-gradient(ellipse at 50% 35%, #1e3a5f 0%, #0f1b2e 55%, #0a1120 100%); }
 #board { width: 100%; height: 100%; display: block; }
 #side { border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
 #side h3 { margin: 0; padding: 8px 12px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); }
@@ -121,3 +121,18 @@ input, select { background: #0f172a; color: var(--text); border: 1px solid #3341
 #tip { position: fixed; background: #0f172a; border: 1px solid #475569; border-radius: 8px; padding: 6px 10px; font-size: 12px; display: none; z-index: 30; pointer-events: none; max-width: 300px; }
 #tip.show { display: block; }
 @media (max-width: 900px) { #stage { grid-template-columns: 1fr; } #side { display: none; } #seats { grid-template-columns: 1fr; } }
+
+/* ── 픽셀아트 스프라이트 ── */
+.party-info { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.party-info .mini { width: 32px; height: 32px; image-rendering: pixelated; background: #0f172a; border-radius: 6px; }
+.fighter { position: relative; }
+.f-sprite { display: block; width: 96px; height: 96px; margin: 0 auto 4px; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgba(0,0,0,.35)); }
+.fighter.def .f-sprite { transform: scaleX(-1); }
+.f-sprite.lunge { animation: lunge .35s ease-out; }
+.fighter.def .f-sprite.lunge { animation: lunge-l .35s ease-out; }
+.f-sprite.hit { animation: hit .4s steps(2); }
+.fighter.def .f-sprite.hit { animation: hit-l .4s steps(2); }
+@keyframes lunge { 40% { transform: translateX(18px); } }
+@keyframes lunge-l { 0%, 100% { transform: scaleX(-1); } 40% { transform: scaleX(-1) translateX(18px); } }
+@keyframes hit { 0%, 50% { filter: brightness(3); transform: translateX(-4px); } 25%, 75% { transform: translateX(4px); } }
+@keyframes hit-l { 0%, 50% { filter: brightness(3); transform: scaleX(-1) translateX(-4px); } 25%, 75% { transform: scaleX(-1) translateX(4px); } 100% { transform: scaleX(-1); } }
